@@ -26,17 +26,29 @@
     <div id="page-wrapper">
         <div id="page-inner">
             <c:if test="${allBooks != null}">
+            <form id="deleteForm" action="<%=basePath%>pages/back/books/BooksServlet/remove" method="post">
+                <input type="hidden" name="ids" id="deleteIds">
+            </form>
+            <div class="col-md-12">
+                <button type="button" class="btn btn-danger" onclick="deleteBooks()">
+                    <i class="fa fa-trash-o"></i> 批量删除
+                </button>
+                <hr>
+            </div>
             <table class="table table-border">
                 <tr>
+                    <th><input type="checkbox" id="selectAll" onclick="toggleSelectAll()"></th>
                     <th>编号</th>
                     <th>分类名称</th>
                     <th>管理员</th>
                     <th>图书名称</th>
                     <th>创建日期</th>
                     <th>状态</th>
+                    <th>操作</th>
                 </tr>
                 <c:forEach items="${allBooks}" var="books">
                    <tr>
+                       <td><input type="checkbox" class="bookCheckbox" value="${books.bid}"></td>
                        <td>${books.bid}</td>
                        <td>${books.item.name}</td>
                        <td>${books.admin.aid}</td>
@@ -44,11 +56,19 @@
                        <td>${books.credate}</td>
                        <td>
                            <c:if test="${books.status ==1}">
-                               上架
+                               <span class="label label-success">上架</span>
                            </c:if>
                            <c:if test="${books.status ==2}">
-                               下架
+                               <span class="label label-danger">下架</span>
                            </c:if>
+                       </td>
+                       <td>
+                           <a href="<%=basePath%>pages/back/books/BooksServlet/updatePro?bid=${books.bid}" class="btn btn-xs btn-info">
+                               <i class="fa fa-edit"></i> 编辑
+                           </a>
+                           <button type="button" class="btn btn-xs btn-danger" onclick="deleteSingleBook(${books.bid})">
+                               <i class="fa fa-trash-o"></i> 删除
+                           </button>
                        </td>
                    </tr>
                 </c:forEach>
@@ -74,5 +94,44 @@
 <script type="text/javascript" src="validate/js/additional-methods.min.js"></script>
 <script type="text/javascript" src="validate/js/Message_zh_CN.js"></script>
 <script type="text/javascript" src="validate/member_insert.js"></script>
+<script type="text/javascript">
+    function toggleSelectAll() {
+        var selectAll = document.getElementById("selectAll");
+        var checkboxes = document.getElementsByClassName("bookCheckbox");
+        for(var i=0;i<checkboxes.length;i++){
+            checkboxes[i].checked = selectAll.checked;
+        }
+    }
+
+    function getSelectedIds() {
+        var checkboxes = document.getElementsByClassName("bookCheckbox");
+        var ids = [];
+        for(var i=0;i<checkboxes.length;i++){
+            if(checkboxes[i].checked){
+                ids.push(checkboxes[i].value);
+            }
+        }
+        return ids.join(",");
+    }
+
+    function deleteBooks() {
+        var ids = getSelectedIds();
+        if(ids == ""){
+            alert("请至少选择一条要删除的数据！");
+            return;
+        }
+        if(confirm("确定要删除选中的图书吗？")){
+            document.getElementById("deleteIds").value = ids;
+            document.getElementById("deleteForm").submit();
+        }
+    }
+
+    function deleteSingleBook(bid) {
+        if(confirm("确定要删除该图书吗？")){
+            document.getElementById("deleteIds").value = bid;
+            document.getElementById("deleteForm").submit();
+        }
+    }
+</script>
 </body>
 </html>

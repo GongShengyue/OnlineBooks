@@ -31,4 +31,28 @@ public interface IBooksService {
      * @throws Exception
      */
     public Map<String,Object> listBySplit(String column,String keyWord,int currentPage,int lineSize) throws Exception;
+
+    /**
+     * 更新图书信息
+     * @param vo 表示要执行更新的图书对象
+     * @return 成功返回true，失败返回false
+     * @throws Exception
+     */
+    public boolean update(Books vo) throws Exception;
+
+    /**
+     * 批量删除图书
+     * @param ids 表示要删除的图书编号集合
+     * @return 成功返回true，失败返回false
+     * @throws Exception
+     */
+    public boolean remove(java.util.Set<Integer> ids) throws Exception;
+
+    /**
+     * 根据ID查询图书信息（编辑页面预处理）
+     * @param id 表示图书编号
+     * @return 返回包含图书信息、管理员列表、分类列表的Map
+     * @throws Exception
+     */
+    public Map<String,Object> updatePre(Integer id) throws Exception;
 }

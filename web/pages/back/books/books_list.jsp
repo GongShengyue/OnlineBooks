@@ -58,7 +58,7 @@
                            <c:if test="${books.status ==1}">
                                <span class="label label-success">上架</span>
                            </c:if>
-                           <c:if test="${books.status ==2}">
+                           <c:if test="${books.status ==0}">
                                <span class="label label-danger">下架</span>
                            </c:if>
                        </td>

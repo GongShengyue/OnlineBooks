@@ -73,7 +73,7 @@
                     <div class="col-md-6">
                         <select class="form-control" id="status" name="status">
                             <option value="1" <c:if test="${books.status == 1}">selected</c:if>>上架</option>
-                            <option value="2" <c:if test="${books.status == 2}">selected</c:if>>下架</option>
+                            <option value="0" <c:if test="${books.status == 0}">selected</c:if>>下架</option>
                         </select>
                     </div>
                 </div>

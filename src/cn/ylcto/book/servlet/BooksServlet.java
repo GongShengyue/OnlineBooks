@@ -13,8 +13,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Date;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 @WebServlet(name = "booksServlet",urlPatterns = "/pages/back/books/BooksServlet/*")
 public class BooksServlet extends HttpServlet {
@@ -34,6 +35,12 @@ public class BooksServlet extends HttpServlet {
                 path = this.insert(request,response);
             }else if("listSplit".equals(status)){
                 path = this.listSplit(request,response);
+            }else if("updatePro".equals(status)){
+                path = this.updatePro(request);
+            }else if("update".equals(status)){
+                path = this.update(request,response);
+            }else if("remove".equals(status)){
+                path = this.remove(request,response);
             }
         }
         request.getRequestDispatcher(path).forward(request,response);
@@ -123,5 +130,122 @@ public class BooksServlet extends HttpServlet {
         request.setAttribute("allItems",map.get("allItems"));
         request.setAttribute("allAdmins",map.get("allAdmins"));
         return "/pages/back/books/books_insert.jsp";
+    }
+
+    public String updatePro(HttpServletRequest request)  {
+        String msg = "";
+        String url = "";
+        Integer bid = null;
+        try {
+            bid = Integer.parseInt(request.getParameter("bid"));
+        }catch (Exception e){}
+        if(bid != null){
+            try {
+                Map<String,Object> map = ServiceFactory.getIBooksServiceInstance().updatePre(bid);
+                request.setAttribute("books",map.get("books"));
+                request.setAttribute("allItems",map.get("allItems"));
+                request.setAttribute("allAdmins",map.get("allAdmins"));
+                return "/pages/back/books/books_update.jsp";
+            } catch (Exception e) {
+                e.printStackTrace();
+                msg = "获取图书信息失败！";
+                url = "/pages/back/books/BooksServlet/listSplit";
+            }
+        }else{
+            msg = "参数错误！";
+            url = "/pages/back/books/BooksServlet/listSplit";
+        }
+        request.setAttribute("msg",msg);
+        request.setAttribute("url",url);
+        return "/pages/forward.jsp";
+    }
+
+    public String update(HttpServletRequest request, HttpServletResponse response) {
+        String msg = "";
+        String url = "";
+        Integer bid = null;
+        try {
+            bid = Integer.parseInt(request.getParameter("bid"));
+        }catch (Exception e){}
+        String name = request.getParameter("name");
+        String aid = request.getParameter("aid");
+        Integer iid = null;
+        try {
+            iid = Integer.parseInt(request.getParameter("iid"));
+        }catch (Exception e){}
+        Integer status = null;
+        try {
+            status = Integer.parseInt(request.getParameter("status"));
+        }catch (Exception e){}
+        String note = request.getParameter("note");
+
+        if(bid != null && ValidateUtils.validateEmpty(name) && ValidateUtils.validateEmpty(aid)
+                && iid != null && status != null && ValidateUtils.validateEmpty(note)){
+            Books vo = new Books();
+            vo.setBid(bid);
+            vo.setName(name);
+            Admin admin = new Admin();
+            admin.setAid(aid);
+            vo.setAdmin(admin);
+            Item item = new Item();
+            item.setIid(iid);
+            vo.setItem(item);
+            vo.setStatus(status);
+            vo.setNote(note);
+            try {
+                if (ServiceFactory.getIBooksServiceInstance().update(vo)){
+                    msg = "数据更新成功！";
+                    url = "/pages/back/books/BooksServlet/listSplit";
+                }else{
+                    msg = "数据更新失败，请重新输入";
+                    url = "/pages/back/books/BooksServlet/updatePro?bid="+bid;
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                msg = "更新操作出现异常！";
+                url = "/pages/back/books/BooksServlet/listSplit";
+            }
+        }else{
+            msg = "你输入的内容为空，请重新输入";
+            if(bid != null){
+                url = "/pages/back/books/BooksServlet/updatePro?bid="+bid;
+            }else{
+                url = "/pages/back/books/BooksServlet/listSplit";
+            }
+        }
+        request.setAttribute("msg",msg);
+        request.setAttribute("url",url);
+        return "/pages/forward.jsp";
+    }
+
+    public String remove(HttpServletRequest request, HttpServletResponse response) {
+        String msg = "";
+        String url = "";
+        String ids = request.getParameter("ids");
+        if(ValidateUtils.validateEmpty(ids)){
+            Set<Integer> set = new HashSet<Integer>();
+            String result[] = ids.split(",");
+            for(int x=0;x<result.length;x++){
+                try {
+                    set.add(Integer.parseInt(result[x]));
+                }catch (Exception e){}
+            }
+            try {
+                if (ServiceFactory.getIBooksServiceInstance().remove(set)){
+                    msg = "数据删除成功！";
+                }else{
+                    msg = "数据删除失败！";
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                msg = "删除操作出现异常！";
+            }
+        }else{
+            msg = "请选择要删除的数据！";
+        }
+        url = "/pages/back/books/BooksServlet/listSplit";
+        request.setAttribute("msg",msg);
+        request.setAttribute("url",url);
+        return "/pages/forward.jsp";
     }
 }

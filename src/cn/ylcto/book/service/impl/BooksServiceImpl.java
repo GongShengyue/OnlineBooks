@@ -51,4 +51,41 @@ public class BooksServiceImpl implements IBooksService{
             this.dbc.close();
         }
     }
+
+    @Override
+    public boolean update(Books vo) throws Exception {
+        try {
+            return DAOFactory.getIBooksDAOInstance(this.dbc.getConn()).doUpdate(vo);
+        }catch (Exception e){
+            throw e;
+        }finally {
+            this.dbc.close();
+        }
+    }
+
+    @Override
+    public boolean remove(java.util.Set<Integer> ids) throws Exception {
+        try {
+            return DAOFactory.getIBooksDAOInstance(this.dbc.getConn()).doRemove(ids);
+        }catch (Exception e){
+            throw e;
+        }finally {
+            this.dbc.close();
+        }
+    }
+
+    @Override
+    public Map<String, Object> updatePre(Integer id) throws Exception {
+        try {
+            Map<String, Object> map = new HashMap<String, Object>();
+            map.put("books", DAOFactory.getIBooksDAOInstance(this.dbc.getConn()).findById(id));
+            map.put("allAdmins",DAOFactory.getAdminDAOInstance(this.dbc.getConn()).findAll());
+            map.put("allItems",DAOFactory.getIItemDAOInstance(this.dbc.getConn()).findAll());
+            return map;
+        }catch (Exception e){
+            throw e;
+        }finally {
+            this.dbc.close();
+        }
+    }
 }
